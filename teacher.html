@@ -15,8 +15,8 @@
     background:linear-gradient(135deg,#eef1ff 0%,#f6efff 100%);
     padding:20px;color:var(--ink);
   }
-  .wrap{max-width:1100px;margin:0 auto;}
-  header{text-align:center;margin-bottom:20px;}
+  .wrap{max-width:800px;margin:0 auto;}
+  header{text-align:center;margin-bottom:24px;}
   .badge{
     display:inline-block;padding:6px 14px;border-radius:999px;
     background:linear-gradient(90deg,var(--purple),var(--blue));
@@ -30,58 +30,62 @@
   }
   .subtitle{color:var(--ink-soft);font-size:15px;}
 
-  .layout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;}
-  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
-
   .panel{
-    background:#fff;border-radius:20px;padding:22px;
+    background:#fff;border-radius:22px;padding:28px;
     box-shadow:0 10px 30px rgba(59,91,255,.18);
     border:1px solid rgba(123,59,255,.08);
-  }
-  .panel h2{
-    font-size:18px;color:var(--purple);margin-bottom:14px;
-    display:flex;align-items:center;gap:8px;
   }
 
   /* Big question display */
   .question-box{
     background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);
-    color:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    color:#fff;border-radius:18px;padding:32px 28px;margin-bottom:20px;
     box-shadow:0 10px 30px rgba(59,91,255,.3);
-    position:relative;overflow:hidden;min-height:180px;
+    position:relative;overflow:hidden;min-height:200px;
     display:flex;flex-direction:column;justify-content:center;
   }
   .question-box::after{
-    content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
     background:var(--yellow);opacity:.15;border-radius:50%;
   }
-  .q-label{font-size:13px;letter-spacing:1.5px;opacity:.85;text-transform:uppercase;font-weight:700;}
-  .q-text{font-size:clamp(18px,2.5vw,24px);font-weight:700;margin-top:10px;line-height:1.4;}
-  .q-answer{
-    margin-top:14px;padding:12px 16px;border-radius:12px;
-    background:rgba(255,255,255,.2);backdrop-filter:blur(4px);
-    font-size:18px;font-weight:700;display:none;
-    border:2px dashed rgba(255,255,255,.4);
+  .q-label{
+    font-size:14px;letter-spacing:1.5px;opacity:.9;text-transform:uppercase;
+    font-weight:700;display:flex;align-items:center;gap:8px;
   }
-  .q-answer.show{display:block;animation:pop .3s ease;}
+  .q-progress{
+    display:inline-block;padding:3px 10px;border-radius:999px;
+    background:rgba(255,255,255,.2);font-size:12px;
+  }
+  .q-text{
+    font-size:clamp(20px,3vw,28px);font-weight:700;margin-top:16px;line-height:1.4;
+  }
+  .q-answer{
+    margin-top:20px;padding:16px 20px;border-radius:14px;
+    background:rgba(255,217,59,.25);backdrop-filter:blur(4px);
+    font-size:20px;font-weight:700;display:none;
+    border:2px dashed rgba(255,217,59,.6);
+    color:#fff;
+  }
+  .q-answer.show{display:block;animation:pop .4s ease;}
   @keyframes pop{0%{transform:scale(.9);opacity:0;}100%{transform:scale(1);opacity:1;}}
 
-  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
   .btn{
-    border:none;border-radius:12px;padding:14px 18px;font-weight:800;cursor:pointer;
-    font-size:15px;transition:transform .15s, box-shadow .15s;
+    border:none;border-radius:14px;padding:16px 20px;font-weight:800;cursor:pointer;
+    font-size:16px;transition:transform .15s, box-shadow .15s;
   }
   .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
   .btn-primary{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;}
   .btn-yellow{background:var(--yellow);color:#3a2a00;}
   .btn-red{background:#ff6b6b;color:#fff;}
   .btn-ghost{background:#f0f0ff;color:var(--purple);}
 
   .status-bar{
-    background:#f7f8ff;border-radius:12px;padding:12px 16px;
+    background:#f7f8ff;border-radius:14px;padding:14px 18px;
     display:flex;justify-content:space-between;align-items:center;
     font-size:14px;color:var(--ink-soft);font-weight:600;
-    border:1px solid #e6e3ff;margin-bottom:14px;
+    border:1px solid #e6e3ff;
   }
   .status-dot{
     width:10px;height:10px;border-radius:50%;background:#5bffb0;
@@ -89,23 +93,17 @@
   }
   @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
 
-  .qa-list{max-height:420px;overflow-y:auto;padding-right:6px;}
-  .qa-item{
-    border-left:4px solid var(--blue);
-    background:#f7f8ff;border-radius:10px;padding:12px 14px;margin-bottom:8px;
-    cursor:pointer;transition:all .2s;
-  }
-  .qa-item:hover{background:#ede9ff;border-left-color:var(--purple);}
-  .qa-item.active{background:linear-gradient(90deg,#ede9ff,#fff);border-left-color:var(--purple);box-shadow:0 4px 12px rgba(123,59,255,.15);}
-  .qa-item .qn{font-weight:700;color:var(--purple);font-size:14px;}
-  .qa-item .qt{color:var(--ink);font-size:13px;margin-top:3px;}
-  .qa-item .qa{color:var(--ink-soft);margin-top:4px;font-size:13px;font-style:italic;}
-
   .back-link{
-    display:inline-block;margin-top:18px;color:var(--purple);
+    display:inline-block;margin-top:20px;color:var(--purple);
     text-decoration:none;font-weight:700;font-size:14px;
   }
   .back-link:hover{text-decoration:underline;}
+
+  .hint{
+    margin-top:16px;padding:12px 16px;border-radius:12px;
+    background:#fff9e6;border-left:4px solid var(--yellow);
+    color:#6b5a00;font-size:13px;
+  }
 
   footer{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:20px;}
 </style>
@@ -115,42 +113,44 @@
   <header>
     <span class="badge">👩‍🏫 TEACHER MODE</span>
     <h1>Teacher Control Panel</h1>
-    <p class="subtitle">Control the game — students will see your questions in real-time</p>
+    <p class="subtitle">ควบคุมเกม — นักเรียนจะเห็นคำถามแบบ real-time</p>
   </header>
 
-  <div class="layout">
-    <!-- LEFT: Current question -->
-    <section class="panel">
-      <h2>📢 Current Question</h2>
-      <div class="question-box">
-        <div class="q-label">Question <span id="qNum">1</span> of 10</div>
-        <div class="q-text" id="qText">What is an essay that expresses the writer's opinion called?</div>
-        <div class="q-answer" id="qAnswer">Answer: Opinion Essay</div>
+  <div class="panel">
+    <!-- Current Question -->
+    <div class="question-box">
+      <div class="q-label">
+        📢 Question <span id="qNum">1</span> of 10
+        <span class="q-progress" id="qProgress">10%</span>
       </div>
+      <div class="q-text" id="qText">What is an essay that expresses the writer's opinion called?</div>
+      <div class="q-answer" id="qAnswer">💡 Answer: Opinion Essay</div>
+    </div>
 
-      <div class="status-bar">
-        <div><span class="status-dot"></span>Live — synced with students</div>
-        <div id="counter">Q 1 / 10</div>
-      </div>
+    <!-- Status -->
+    <div class="status-bar">
+      <div><span class="status-dot"></span>Live — synced with students</div>
+      <div id="counter">Q 1 / 10</div>
+    </div>
 
-      <div class="controls">
-        <button class="btn btn-yellow" id="revealBtn">👁️ Reveal Answer</button>
-        <button class="btn btn-primary" id="nextBtn">Next Question →</button>
-        <button class="btn btn-ghost" id="prevBtn">← Previous</button>
-        <button class="btn btn-red" id="resetBtn">🔄 Reset Game</button>
-      </div>
+    <!-- Controls -->
+    <div class="controls" style="margin-top:16px;">
+      <button class="btn btn-ghost" id="prevBtn">⬅ Previous</button>
+      <button class="btn btn-primary" id="nextBtn">Next ➡</button>
+      <button class="btn btn-yellow" id="revealBtn">👁️ Reveal Answer</button>
+      <button class="btn btn-red" id="resetBtn">🔄 Reset Game</button>
+    </div>
 
+    <div class="hint">
+      💡 <strong>Tip:</strong> กด "Reveal Answer" เพื่อแสดงคำตอบให้นักเรียนเห็น หรือกด "Next" เพื่อข้ามไปคำถามถัดไป
+    </div>
+
+    <div style="text-align:center;">
       <a href="index.html" class="back-link">← Back to role selection</a>
-    </section>
-
-    <!-- RIGHT: All questions list -->
-    <section class="panel">
-      <h2>📚 All Questions (click to jump)</h2>
-      <div class="qa-list" id="qaList"></div>
-    </section>
+    </div>
   </div>
 
-  <footer>💡 Tip: Click "Next Question" to send the next question to all students instantly.</footer>
+  <footer>กด "Next Question" เพื่อส่งคำถามถัดไปให้นักเรียนทุกคนทันที</footer>
 </div>
 
 <script>
@@ -169,9 +169,9 @@
 
   const qTextEl = document.getElementById('qText');
   const qNumEl = document.getElementById('qNum');
+  const qProgressEl = document.getElementById('qProgress');
   const qAnswerEl = document.getElementById('qAnswer');
   const counterEl = document.getElementById('counter');
-  const qaListEl = document.getElementById('qaList');
   const revealBtn = document.getElementById('revealBtn');
   const nextBtn = document.getElementById('nextBtn');
   const prevBtn = document.getElementById('prevBtn');
@@ -188,7 +188,6 @@
   function send(type, data){
     const msg = { type, ...data, ts: Date.now() };
     if(channel) channel.postMessage(msg);
-    // Fallback: localStorage event
     try { localStorage.setItem('bingo-msg', JSON.stringify(msg)); } catch(e){}
   }
 
@@ -196,35 +195,13 @@
     currentQ = i;
     answerShown = false;
     qNumEl.textContent = (i+1);
+    qProgressEl.textContent = Math.round(((i+1)/QA.length)*100) + '%';
     qTextEl.textContent = QA[i].q;
-    qAnswerEl.textContent = 'Answer: ' + QA[i].a;
+    qAnswerEl.textContent = '💡 Answer: ' + QA[i].a;
     qAnswerEl.classList.remove('show');
     revealBtn.textContent = '👁️ Reveal Answer';
     counterEl.textContent = `Q ${i+1} / ${QA.length}`;
-    updateListActive();
     if(broadcast) send('question', { index: i, question: QA[i].q });
-  }
-
-  function updateListActive(){
-    document.querySelectorAll('.qa-item').forEach((el,i)=>{
-      el.classList.toggle('active', i===currentQ);
-    });
-  }
-
-  function buildList(){
-    qaListEl.innerHTML = '';
-    QA.forEach((item,i)=>{
-      const d = document.createElement('div');
-      d.className = 'qa-item';
-      d.innerHTML = `
-        <div class="qn">Q${i+1}</div>
-        <div class="qt">${item.q}</div>
-        <div class="qa">A: ${item.a}</div>
-      `;
-      d.addEventListener('click', ()=>showQuestion(i));
-      qaListEl.appendChild(d);
-    });
-    updateListActive();
   }
 
   revealBtn.addEventListener('click', ()=>{
@@ -256,7 +233,6 @@
     }
   });
 
-  buildList();
   showQuestion(0, true);
 </script>
 </body>
