@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Teacher Panel - Opinion Essay Bingo</title>
+<style>
+  :root{
+    --blue:#3b5bff;--purple:#7b3bff;--yellow:#ffd93b;
+    --ink:#1b1b3a;--ink-soft:#4a4a7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#eef1ff 0%,#f6efff 100%);
+    padding:20px;color:var(--ink);
+  }
+  .wrap{max-width:1100px;margin:0 auto;}
+  header{text-align:center;margin-bottom:20px;}
+  .badge{
+    display:inline-block;padding:6px 14px;border-radius:999px;
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    color:#fff;font-weight:700;letter-spacing:.5px;font-size:13px;
+  }
+  h1{
+    font-size:clamp(26px,4vw,40px);margin:14px 0 6px;
+    background:linear-gradient(90deg,var(--blue),var(--purple));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:800;
+  }
+  .subtitle{color:var(--ink-soft);font-size:15px;}
+
+  .layout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
+
+  .panel{
+    background:#fff;border-radius:20px;padding:22px;
+    box-shadow:0 10px 30px rgba(59,91,255,.18);
+    border:1px solid rgba(123,59,255,.08);
+  }
+  .panel h2{
+    font-size:18px;color:var(--purple);margin-bottom:14px;
+    display:flex;align-items:center;gap:8px;
+  }
+
+  /* Big question display */
+  .question-box{
+    background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);
+    color:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 10px 30px rgba(59,91,255,.3);
+    position:relative;overflow:hidden;min-height:180px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .question-box::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    background:var(--yellow);opacity:.15;border-radius:50%;
+  }
+  .q-label{font-size:13px;letter-spacing:1.5px;opacity:.85;text-transform:uppercase;font-weight:700;}
+  .q-text{font-size:clamp(18px,2.5vw,24px);font-weight:700;margin-top:10px;line-height:1.4;}
+  .q-answer{
+    margin-top:14px;padding:12px 16px;border-radius:12px;
+    background:rgba(255,255,255,.2);backdrop-filter:blur(4px);
+    font-size:18px;font-weight:700;display:none;
+    border:2px dashed rgba(255,255,255,.4);
+  }
+  .q-answer.show{display:block;animation:pop .3s ease;}
+  @keyframes pop{0%{transform:scale(.9);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .btn{
+    border:none;border-radius:12px;padding:14px 18px;font-weight:800;cursor:pointer;
+    font-size:15px;transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.15);}
+  .btn-primary{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;}
+  .btn-yellow{background:var(--yellow);color:#3a2a00;}
+  .btn-red{background:#ff6b6b;color:#fff;}
+  .btn-ghost{background:#f0f0ff;color:var(--purple);}
+
+  .status-bar{
+    background:#f7f8ff;border-radius:12px;padding:12px 16px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:14px;color:var(--ink-soft);font-weight:600;
+    border:1px solid #e6e3ff;margin-bottom:14px;
+  }
+  .status-dot{
+    width:10px;height:10px;border-radius:50%;background:#5bffb0;
+    display:inline-block;margin-right:6px;animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  .qa-list{max-height:420px;overflow-y:auto;padding-right:6px;}
+  .qa-item{
+    border-left:4px solid var(--blue);
+    background:#f7f8ff;border-radius:10px;padding:12px 14px;margin-bottom:8px;
+    cursor:pointer;transition:all .2s;
+  }
+  .qa-item:hover{background:#ede9ff;border-left-color:var(--purple);}
+  .qa-item.active{background:linear-gradient(90deg,#ede9ff,#fff);border-left-color:var(--purple);box-shadow:0 4px 12px rgba(123,59,255,.15);}
+  .qa-item .qn{font-weight:700;color:var(--purple);font-size:14px;}
+  .qa-item .qt{color:var(--ink);font-size:13px;margin-top:3px;}
+  .qa-item .qa{color:var(--ink-soft);margin-top:4px;font-size:13px;font-style:italic;}
+
+  .back-link{
+    display:inline-block;margin-top:18px;color:var(--purple);
+    text-decoration:none;font-weight:700;font-size:14px;
+  }
+  .back-link:hover{text-decoration:underline;}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">👩‍🏫 TEACHER MODE</span>
+    <h1>Teacher Control Panel</h1>
+    <p class="subtitle">Control the game — students will see your questions in real-time</p>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: Current question -->
+    <section class="panel">
+      <h2>📢 Current Question</h2>
+      <div class="question-box">
+        <div class="q-label">Question <span id="qNum">1</span> of 10</div>
+        <div class="q-text" id="qText">What is an essay that expresses the writer's opinion called?</div>
+        <div class="q-answer" id="qAnswer">Answer: Opinion Essay</div>
+      </div>
+
+      <div class="status-bar">
+        <div><span class="status-dot"></span>Live — synced with students</div>
+        <div id="counter">Q 1 / 10</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-yellow" id="revealBtn">👁️ Reveal Answer</button>
+        <button class="btn btn-primary" id="nextBtn">Next Question →</button>
+        <button class="btn btn-ghost" id="prevBtn">← Previous</button>
+        <button class="btn btn-red" id="resetBtn">🔄 Reset Game</button>
+      </div>
+
+      <a href="index.html" class="back-link">← Back to role selection</a>
+    </section>
+
+    <!-- RIGHT: All questions list -->
+    <section class="panel">
+      <h2>📚 All Questions (click to jump)</h2>
+      <div class="qa-list" id="qaList"></div>
+    </section>
+  </div>
+
+  <footer>💡 Tip: Click "Next Question" to send the next question to all students instantly.</footer>
+</div>
+
+<script>
+  const QA = [
+    { q: "What is an essay that expresses the writer's opinion called?", a: "Opinion Essay" },
+    { q: "What is the opposite opinion called?", a: "Opposing View" },
+    { q: "What do we call the writer's main opinion?", a: "Thesis Statement" },
+    { q: "What is used to support an opinion?", a: "Supporting Reasons" },
+    { q: "What do we call the response to an opposing view?", a: "Refutation" },
+    { q: "Which word introduces an opposing idea?", a: "However" },
+    { q: "Which part introduces the topic?", a: "Introduction" },
+    { q: "Which part summarizes the main ideas?", a: "Conclusion" },
+    { q: "What makes an argument convincing?", a: "Evidence" },
+    { q: "What is another word for opposing?", a: "Contrasting" }
+  ];
+
+  const qTextEl = document.getElementById('qText');
+  const qNumEl = document.getElementById('qNum');
+  const qAnswerEl = document.getElementById('qAnswer');
+  const counterEl = document.getElementById('counter');
+  const qaListEl = document.getElementById('qaList');
+  const revealBtn = document.getElementById('revealBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let currentQ = 0;
+  let answerShown = false;
+
+  // BroadcastChannel for real-time sync with students
+  let channel;
+  try { channel = new BroadcastChannel('bingo-channel'); }
+  catch(e){ channel = null; }
+
+  function send(type, data){
+    const msg = { type, ...data, ts: Date.now() };
+    if(channel) channel.postMessage(msg);
+    // Fallback: localStorage event
+    try { localStorage.setItem('bingo-msg', JSON.stringify(msg)); } catch(e){}
+  }
+
+  function showQuestion(i, broadcast=true){
+    currentQ = i;
+    answerShown = false;
+    qNumEl.textContent = (i+1);
+    qTextEl.textContent = QA[i].q;
+    qAnswerEl.textContent = 'Answer: ' + QA[i].a;
+    qAnswerEl.classList.remove('show');
+    revealBtn.textContent = '👁️ Reveal Answer';
+    counterEl.textContent = `Q ${i+1} / ${QA.length}`;
+    updateListActive();
+    if(broadcast) send('question', { index: i, question: QA[i].q });
+  }
+
+  function updateListActive(){
+    document.querySelectorAll('.qa-item').forEach((el,i)=>{
+      el.classList.toggle('active', i===currentQ);
+    });
+  }
+
+  function buildList(){
+    qaListEl.innerHTML = '';
+    QA.forEach((item,i)=>{
+      const d = document.createElement('div');
+      d.className = 'qa-item';
+      d.innerHTML = `
+        <div class="qn">Q${i+1}</div>
+        <div class="qt">${item.q}</div>
+        <div class="qa">A: ${item.a}</div>
+      `;
+      d.addEventListener('click', ()=>showQuestion(i));
+      qaListEl.appendChild(d);
+    });
+    updateListActive();
+  }
+
+  revealBtn.addEventListener('click', ()=>{
+    if(!answerShown){
+      qAnswerEl.classList.add('show');
+      revealBtn.textContent = '🙈 Hide Answer';
+      answerShown = true;
+      send('reveal', { index: currentQ, answer: QA[currentQ].a });
+    } else {
+      qAnswerEl.classList.remove('show');
+      revealBtn.textContent = '👁️ Reveal Answer';
+      answerShown = false;
+      send('hide', { index: currentQ });
+    }
+  });
+
+  nextBtn.addEventListener('click', ()=>{
+    showQuestion((currentQ+1) % QA.length);
+  });
+
+  prevBtn.addEventListener('click', ()=>{
+    showQuestion((currentQ - 1 + QA.length) % QA.length);
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    if(confirm('Reset the game for all students? Their marks will be cleared.')){
+      send('reset', {});
+      showQuestion(0);
+    }
+  });
+
+  buildList();
+  showQuestion(0, true);
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Bingo - Opinion Essay</title>
+<style>
+  :root{
+    --blue:#3b5bff;--purple:#7b3bff;--yellow:#ffd93b;--yellow-2:#ffe97a;
+    --ink:#1b1b3a;--ink-soft:#4a4a7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#eef1ff 0%,#f6efff 100%);
+    padding:20px;color:var(--ink);
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  header{text-align:center;margin-bottom:16px;}
+  .badge{
+    display:inline-block;padding:6px 14px;border-radius:999px;
+    background:linear-gradient(90deg,var(--yellow),#ff9f3b);
+    color:#3a2a00;font-weight:700;letter-spacing:.5px;font-size:13px;
+  }
+  h1{
+    font-size:clamp(24px,4vw,36px);margin:12px 0 4px;
+    background:linear-gradient(90deg,var(--blue),var(--purple),var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:800;
+  }
+  .subtitle{color:var(--ink-soft);font-size:14px;}
+
+  /* Live question from teacher */
+  .live-box{
+    background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);
+    color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:16px;
+    box-shadow:0 10px 30px rgba(59,91,255,.25);
+    position:relative;overflow:hidden;min-height:100px;
+  }
+  .live-box::after{
+    content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;
+    background:var(--yellow);opacity:.15;border-radius:50%;
+  }
+  .live-label{
+    font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+    opacity:.85;font-weight:700;
+    display:flex;align-items:center;gap:6px;
+  }
+  .live-dot{
+    width:8px;height:8px;border-radius:50%;background:#ff6b6b;
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .live-q{
+    font-size:clamp(16px,2.2vw,20px);font-weight:700;margin-top:8px;line-height:1.35;
+  }
+  .live-waiting{
+    font-size:16px;opacity:.9;font-style:italic;
+  }
+
+  /* Bingo card */
+  .bingo-card{
+    background:#fff;border-radius:22px;padding:16px;
+    box-shadow:0 10px 30px rgba(59,91,255,.18);
+    border:2px solid rgba(123,59,255,.15);
+  }
+  .bingo-title{
+    text-align:center;font-weight:800;letter-spacing:6px;
+    font-size:28px;margin:4px 0 12px;
+    background:linear-gradient(90deg,var(--blue),var(--purple),var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .cell{
+    aspect-ratio:1/1;border-radius:14px;
+    background:#fff;border:2px solid #e6e3ff;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:6px;font-weight:700;
+    font-size:clamp(11px,1.8vw,15px);
+    color:var(--ink);cursor:pointer;position:relative;
+    transition:transform .18s, box-shadow .18s, background .2s, border-color .2s;
+    user-select:none;line-height:1.15;
+  }
+  .cell:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(59,91,255,.18);border-color:var(--blue);}
+  .cell.marked{
+    background:linear-gradient(135deg,var(--yellow) 0%,var(--yellow-2) 100%);
+    color:#3a2a00;border-color:var(--yellow);
+    animation:pop .35s ease;
+  }
+  .cell.marked::after{
+    content:"✓";position:absolute;top:4px;right:6px;font-size:12px;color:#3a2a00;opacity:.8;
+  }
+  .cell.free{
+    background:linear-gradient(135deg,var(--purple) 0%,var(--blue) 100%);
+    color:#fff;border-color:transparent;font-weight:800;cursor:default;
+  }
+  .cell.free::before{content:"⭐ ";}
+  .cell.bingo-line{
+    background:linear-gradient(135deg,#ff6b6b,var(--yellow));
+    color:#fff;border-color:#ff6b6b;
+    animation:glow 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pop{0%{transform:scale(.85);}60%{transform:scale(1.1);}100%{transform:scale(1);}}
+  @keyframes glow{
+    from{box-shadow:0 0 8px rgba(255,107,107,.6);}
+    to{box-shadow:0 0 22px rgba(255,217,59,.9);}
+  }
+
+  .controls{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;
+    font-size:14px;transition:transform .15s, box-shadow .15s;
+  }
+  .btn-primary{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;}
+  .btn-warn{background:var(--yellow);color:#3a2a00;}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.15);}
+
+  .status{text-align:center;margin-top:10px;font-weight:700;color:var(--purple);min-height:22px;}
+
+  /* Winner modal */
+  .modal{
+    position:fixed;inset:0;background:rgba(20,10,50,.55);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:50;
+  }
+  .modal.show{display:flex;animation:fadeIn .3s ease;}
+  .modal-card{
+    background:#fff;border-radius:24px;padding:28px;max-width:460px;width:92%;
+    text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);
+    border:3px solid var(--yellow);animation:pop .5s ease;
+  }
+  .modal-card h2{
+    margin:0 0 8px;font-size:34px;
+    background:linear-gradient(90deg,var(--blue),var(--purple),var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .modal-card p{color:var(--ink-soft);margin:6px 0 18px;}
+  .trophy{font-size:64px;line-height:1;margin-bottom:6px;animation:bounce 1s ease infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  .confetti{position:fixed;top:-20px;width:10px;height:16px;opacity:.9;pointer-events:none;z-index:60;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+  .back-link{
+    display:inline-block;margin-top:18px;color:var(--purple);
+    text-decoration:none;font-weight:700;font-size:14px;text-align:center;
+  }
+  .back-link:hover{text-decoration:underline;}
+  footer{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">🎓 STUDENT MODE</span>
+    <h1>Your Bingo Card</h1>
+    <p class="subtitle">Listen to the teacher and mark the matching answer!</p>
+  </header>
+
+  <!-- Live question from teacher -->
+  <div class="live-box">
+    <div class="live-label"><span class="live-dot"></span>LIVE FROM TEACHER</div>
+    <div class="live-q" id="liveQ">
+      <span class="live-waiting">⏳ Waiting for the teacher to start...</span>
+    </div>
+  </div>
+
+  <!-- Bingo card -->
+  <div class="bingo-card">
+    <div class="bingo-title">B I N G O</div>
+    <div class="grid" id="grid"></div>
+    <div class="controls">
+      <button class="btn btn-primary" id="newCardBtn">🎲 New Card</button>
+      <button class="btn btn-warn" id="clearBtn">🧹 Clear Marks</button>
+    </div>
+    <div class="status" id="status">Mark the answers you hear. Get 5 in a row to win!</div>
+  </div>
+
+  <div style="text-align:center;">
+    <a href="index.html" class="back-link">← Back to role selection</a>
+  </div>
+
+  <footer>💡 Tip: Your teacher will read questions aloud. Click the matching answer on your card!</footer>
+</div>
+
+<!-- Winner modal -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="trophy">🏆</div>
+    <h2>BINGO!</h2>
+    <p>Congratulations! You completed a line of five!</p>
+    <button class="btn btn-primary" id="playAgainBtn">🎲 New Card</button>
+  </div>
+</div>
+
+<script>
+  const QA = [
+    { q: "What is an essay that expresses the writer's opinion called?", a: "Opinion Essay" },
+    { q: "What is the opposite opinion called?", a: "Opposing View" },
+    { q: "What do we call the writer's main opinion?", a: "Thesis Statement" },
+    { q: "What is used to support an opinion?", a: "Supporting Reasons" },
+    { q: "What do we call the response to an opposing view?", a: "Refutation" },
+    { q: "Which word introduces an opposing idea?", a: "However" },
+    { q: "Which part introduces the topic?", a: "Introduction" },
+    { q: "Which part summarizes the main ideas?", a: "Conclusion" },
+    { q: "What makes an argument convincing?", a: "Evidence" },
+    { q: "What is another word for opposing?", a: "Contrasting" }
+  ];
+
+  const gridEl = document.getElementById('grid');
+  const statusEl = document.getElementById('status');
+  const liveQEl = document.getElementById('liveQ');
+  const modal = document.getElementById('modal');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+  const newCardBtn = document.getElementById('newCardBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let marked = Array(25).fill(false);
+  let gameOver = false;
+  let currentCells = [];
+
+  // Build a 5x5 card: 24 answers + FREE in center (index 12)
+  function buildCard(){
+    const pool = [];
+    QA.forEach(item => { pool.push(item.a); pool.push(item.a); });
+    for(let i=0;i<4;i++){
+      pool.push(QA[Math.floor(Math.random()*QA.length)].a);
+    }
+    for(let i=pool.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [pool[i],pool[j]] = [pool[j],pool[i]];
+    }
+    const cells = [];
+    let poolIdx = 0;
+    for(let i=0;i<25;i++){
+      if(i===12){ cells.push({text:"FREE", free:true}); }
+      else { cells.push({text:pool[poolIdx++], free:false}); }
+    }
+    return cells;
+  }
+
+  function renderCard(){
+    gridEl.innerHTML = '';
+    currentCells.forEach((c,i)=>{
+      const div = document.createElement('div');
+      div.className = 'cell' + (c.free ? ' free' : '');
+      div.textContent = c.text;
+      if(!c.free){
+        div.addEventListener('click', ()=>toggleMark(i, div));
+      }
+      if(marked[i]) div.classList.add('marked');
+      gridEl.appendChild(div);
+    });
+  }
+
+  function toggleMark(i, el){
+    if(gameOver) return;
+    marked[i] = !marked[i];
+    el.classList.toggle('marked', marked[i]);
+    checkBingo();
+  }
+
+  function findBingoLine(){
+    const lines = [];
+    for(let r=0;r<5;r++){
+      const line=[];
+      for(let c=0;c<5;c++) line.push(r*5+c);
+      lines.push(line);
+    }
+    for(let c=0;c<5;c++){
+      const line=[];
+      for(let r=0;r<5;r++) line.push(r*5+c);
+      lines.push(line);
+    }
+    lines.push([0,6,12,18,24]);
+    lines.push([4,8,12,16,20]);
+
+    for(const line of lines){
+      if(line.every(idx => marked[idx])) return line;
+    }
+    return null;
+  }
+
+  function checkBingo(){
+    const line = findBingoLine();
+    if(line){
+      gameOver = true;
+      line.forEach(idx=>{
+        const el = gridEl.children[idx];
+        if(el) el.classList.add('bingo-line');
+      });
+      statusEl.textContent = "🎉 BINGO! You got five in a row!";
+      showWinner();
+    } else {
+      const count = marked.filter(Boolean).length;
+      statusEl.textContent = `Marks: ${count} / 25 — Keep going!`;
+    }
+  }
+
+  function showWinner(){
+    modal.classList.add('show');
+    launchConfetti();
+  }
+
+  function launchConfetti(){
+    const colors = ['#3b5bff','#7b3bff','#ffd93b','#ff6b6b','#5bffb0'];
+    for(let i=0;i<90;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (2 + Math.random()*2.5) + 's';
+      c.style.animationDelay = (Math.random()*0.8) + 's';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 5500);
+    }
+  }
+
+  function resetGame(){
+    marked = Array(25).fill(false);
+    gameOver = false;
+    modal.classList.remove('show');
+    renderCard();
+    statusEl.textContent = "Mark the answers you hear. Get 5 in a row to win!";
+  }
+
+  // Listen to teacher messages via BroadcastChannel
+  let channel;
+  try { channel = new BroadcastChannel('bingo-channel'); }
+  catch(e){ channel = null; }
+
+  if(channel){
+    channel.onmessage = (e)=>{
+      const msg = e.data;
+      if(msg.type === 'question'){
+        liveQEl.innerHTML = `<strong>Q${msg.index+1}:</strong> ${msg.question}`;
+      } else if(msg.type === 'reveal'){
+        liveQEl.innerHTML += `<div style="margin-top:10px;padding:8px 12px;background:rgba(255,217,59,.25);border-radius:10px;border:1px dashed rgba(255,255,255,.4);">💡 Answer: <strong>${msg.answer}</strong></div>`;
+      } else if(msg.type === 'hide'){
+        // re-render without answer
+        const idx = msg.index;
+        liveQEl.innerHTML = `<strong>Q${idx+1}:</strong> ${QA[idx].q}`;
+      } else if(msg.type === 'reset'){
+        resetGame();
+        liveQEl.innerHTML = '<span class="live-waiting">⏳ Waiting for the teacher to start...</span>';
+      }
+    };
+  }
+
+  // Fallback: localStorage event (works across tabs too)
+  window.addEventListener('storage', (e)=>{
+    if(e.key === 'bingo-msg' && e.newValue){
+      try {
+        const msg = JSON.parse(e.newValue);
+        if(msg.type === 'question'){
+          liveQEl.innerHTML = `<strong>Q${msg.index+1}:</strong> ${msg.question}`;
+        } else if(msg.type === 'reveal'){
+          liveQEl.innerHTML += `<div style="margin-top:10px;padding:8px 12px;background:rgba(255,217,59,.25);border-radius:10px;border:1px dashed rgba(255,255,255,.4);">💡 Answer: <strong>${msg.answer}</strong></div>`;
+        } else if(msg.type === 'hide'){
+          const idx = msg.index;
+          liveQEl.innerHTML = `<strong>Q${idx+1}:</strong> ${QA[idx].q}`;
+        } else if(msg.type === 'reset'){
+          resetGame();
+          liveQEl.innerHTML = '<span class="live-waiting">⏳ Waiting for the teacher to start...</span>';
+        }
+      } catch(err){}
+    }
+  });
+
+  playAgainBtn.addEventListener('click', ()=>{
+    currentCells = buildCard();
+    resetGame();
+  });
+  newCardBtn.addEventListener('click', ()=>{
+    currentCells = buildCard();
+    resetGame();
+  });
+  clearBtn.addEventListener('click', ()=>{
+    marked = Array(25).fill(false);
+    gameOver = false;
+    modal.classList.remove('show');
+    renderCard();
+    statusEl.textContent = "Marks cleared. Keep playing!";
+  });
+
+  currentCells = buildCard();
+  renderCard();
+</script>
+</body>
+</html>

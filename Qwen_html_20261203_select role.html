@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Opinion Essay Bingo - Choose Your Role</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#eef1ff 0%,#f6efff 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .wrap{max-width:900px;width:100%;text-align:center;}
+  .badge{
+    display:inline-block;padding:6px 14px;border-radius:999px;
+    background:linear-gradient(90deg,#3b5bff,#7b3bff);
+    color:#fff;font-weight:700;letter-spacing:.5px;font-size:13px;
+  }
+  h1{
+    font-size:clamp(28px,5vw,48px);margin:16px 0 8px;
+    background:linear-gradient(90deg,#3b5bff,#7b3bff,#ffd93b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:800;
+  }
+  .subtitle{color:#4a4a7a;font-size:17px;margin-bottom:40px;}
+  .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
+  .role-card{
+    background:#fff;border-radius:24px;padding:36px 28px;
+    box-shadow:0 10px 30px rgba(59,91,255,.18);
+    border:2px solid transparent;cursor:pointer;
+    transition:transform .25s, box-shadow .25s, border-color .25s;
+    text-decoration:none;color:inherit;display:block;
+  }
+  .role-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 20px 50px rgba(123,59,255,.3);
+    border-color:#7b3bff;
+  }
+  .role-icon{font-size:72px;margin-bottom:12px;display:block;}
+  .role-card h2{
+    font-size:28px;margin-bottom:8px;
+    background:linear-gradient(90deg,#3b5bff,#7b3bff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .role-card p{color:#4a4a7a;font-size:15px;line-height:1.5;margin-bottom:18px;}
+  .role-btn{
+    display:inline-block;padding:12px 28px;border-radius:12px;
+    font-weight:800;font-size:15px;color:#fff;
+    background:linear-gradient(90deg,#3b5bff,#7b3bff);
+    box-shadow:0 6px 16px rgba(59,91,255,.3);
+  }
+  .role-card.teacher .role-btn{background:linear-gradient(90deg,#7b3bff,#3b5bff);}
+  .role-card.student .role-btn{background:linear-gradient(90deg,#ffd93b,#ff9f3b);color:#3a2a00;}
+  .note{margin-top:30px;color:#4a4a7a;font-size:14px;}
+  .note strong{color:#7b3bff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">ENGLISH • WRITING SKILLS</span>
+  <h1>Opinion Essay Bingo</h1>
+  <p class="subtitle">The Opposing View Method — Choose your role to start</p>
+
+  <div class="roles">
+    <a href="teacher.html" class="role-card teacher">
+      <span class="role-icon">👩‍🏫</span>
+      <h2>Teacher Mode</h2>
+      <p>Control the game. Read questions, reveal answers, and guide your students through the lesson.</p>
+      <span class="role-btn">Enter as Teacher →</span>
+    </a>
+
+    <a href="student.html" class="role-card student">
+      <span class="role-icon">🎓</span>
+      <h2>Student Mode</h2>
+      <p>Play Bingo! Listen to the teacher's questions and mark the matching answers on your card.</p>
+      <span class="role-btn">Enter as Student →</span>
+    </a>
+  </div>
+
+  <p class="note">💡 <strong>Tip:</strong> Open Teacher Mode on one device and Student Mode on others. They sync in real-time!</p>
+</div>
+</body>
+</html>
